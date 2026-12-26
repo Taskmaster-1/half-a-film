@@ -1,0 +1,11 @@
+// How playback and a friend's scene change behave when the browser's processor is slowed on purpose.
+import {browser,serve,URL0} from './lib.mjs';import {sketches} from './sketches.mjs';
+await serve();const b=await browser();
+for(const rate of [1,4,6,20]){const mk=async()=>{const g=await(await b.newContext({viewport:{width:390,height:844}})).newPage();const c=await g.context().newCDPSession(g);await c.send('Emulation.setCPUThrottlingRate',{rate});await g.addInitScript(()=>{const o=CanvasRenderingContext2D.prototype.fillRect;window.__t=[];CanvasRenderingContext2D.prototype.fillRect=function(x,y,w,h){if(w===1080&&h===1350&&this.canvas.isConnected)window.__t.push(performance.now());return o.call(this,x,y,w,h)}});return g};
+ const A=await mk(),B=await mk();await A.goto(URL0);const link=await A.evaluate(async()=>{document.querySelector('#friend').click();while(!__half.S.room)await new Promise(r=>setTimeout(r,50));return location.origin+'/with/'+__half.S.room});await B.goto(link);await B.waitForSelector('text=Draw my half');
+ // the drawing itself is covered by e2e; here both halves are sent straight to the server
+ const send=(g,k,a)=>g.evaluate(([strokes,action])=>new Promise(r=>{const s=__half.S,w=new WebSocket('ws://'+location.host+'/ws');w.onopen=()=>{w.send(JSON.stringify({t:'join',room:s.room,key:s.key}));w.send(JSON.stringify({t:'half',half:{strokes,action}}))};w.onmessage=e=>JSON.parse(e.data).t==='got'&&(w.close(),r())}),[sketches[k],a]);
+ await send(A,'person','trips');await send(B,'cat','steals');await Promise.all([A,B].map(g=>g.waitForFunction(()=>__half.S.screen==='film',null,{timeout:60000})));
+ await B.waitForTimeout(500);await B.evaluate(()=>window.__t=[]);await B.waitForTimeout(5000);const fps=await B.evaluate(()=>window.__t.length/5);
+ const to=(await A.evaluate(()=>__half.S.film.scene)+1)%6,t=Date.now();await A.evaluate(i=>document.querySelectorAll('.scenes button')[i].click(),to);await B.waitForFunction(i=>__half.S.film.scene===i,to,{timeout:60000});console.log(`processor slowed ${rate}x: ${fps.toFixed(1)} frames a second of 24, friend follows after ${Date.now()-t} ms`);await A.context().close();await B.context().close()}
+await b.close();process.exit(0);

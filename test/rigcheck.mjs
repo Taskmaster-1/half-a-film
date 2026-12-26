@@ -1,0 +1,5 @@
+import {buildRig} from '../public/rig.js'; import {sketches} from './sketches.mjs'; import fs from 'fs';
+const show=(n,r)=>console.log(n.padEnd(10),r.kind.padEnd(15),`legs ${r.legs} arms ${r.arms} head ${r.hasHead?1:0} other ${r.limbs.filter(l=>l.kind=='top'||l.kind=='tail').length} eyes ${r.madeEyes?'added':'found '+r.eyes.length}${r.darkEyes?' dark':''}`);
+for(const k in sketches){const t=performance.now();const r=buildRig(sketches[k]);show(k,r);const d=performance.now()-t;if(d>60)console.log('   ms',d|0)}
+export const qd=(c,i)=>JSON.parse(fs.readFileSync(new URL(`./quickdraw/${c}.ndjson`,import.meta.url),'utf8').trim().split('\n')[i]).drawing.map(s=>s[0].map((x,j)=>[x*3+100,s[1][j]*3+100]));
+for(const c of ['angel','yoga','cat','dog','bird','fish','car','face']){const m={};let eye=0,bad=0;for(let i=0;i<40;i++){try{const r=buildRig(qd(c,i));m[r.kind]=(m[r.kind]||0)+1;if(!r.madeEyes)eye++}catch(e){bad++;console.log(e.message)}}console.log('real',c.padEnd(6),JSON.stringify(m),'eyes found',eye,'errors',bad)}
