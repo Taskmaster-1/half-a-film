@@ -1,0 +1,3 @@
+{"name":"half-a-film","private":true,"type":"module","scripts":{"start":"bun server.js"},
+"dependencies":{"mediabunny":"1.25.0","@fontsource/im-fell-dw-pica":"6.0.0"},
+"devDependencies":{"playwright-core":"1.57.0"}}

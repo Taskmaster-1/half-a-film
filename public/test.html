@@ -1,0 +1,5 @@
+<!doctype html><meta charset=utf8><style>@font-face{font-family:Fell;src:url(fonts/fell.woff2)}@font-face{font-family:Fell;font-style:italic;src:url(fonts/fell-i.woff2)}</style><script type=module>
+import {makeFilm,SCENES} from './film.js';import {ACTIONS} from './acts.js';import {buildRig} from './rig.js';
+Object.assign(window,{makeFilm,SCENES,ACTIONS,buildRig});await document.fonts.load('20px Fell');await document.fonts.load('italic 20px Fell');window.ready=1;
+window.sheet=(spec,times,cols=5,k=.3)=>{const f=makeFilm(spec),c=document.createElement('canvas');c.width=1080;c.height=1350;const x=c.getContext('2d'),o=document.createElement('canvas');o.width=cols*1080*k;o.height=Math.ceil(times.length/cols)*1350*k;const q=o.getContext('2d');times.forEach((t,i)=>{f.frame(x,t);q.drawImage(c,(i%cols)*1080*k,(i/cols|0)*1350*k,1080*k,1350*k);q.fillStyle='#fff';q.fillRect((i%cols)*1080*k,(i/cols|0)*1350*k,44,14);q.fillStyle='#000';q.font='11px sans-serif';q.fillText(t.toFixed(2),(i%cols)*1080*k+3,(i/cols|0)*1350*k+11)});return o.toDataURL('image/jpeg',.85)};
+</script>
